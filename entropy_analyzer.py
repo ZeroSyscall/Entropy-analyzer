@@ -5,29 +5,29 @@ import sys
 import math
 
 def calculate_entrophy(file):
-    file_bytes = {}
-    file_bytes = dict()
+    file_bytes = [0] * 256
     total_bytes = 0
-    for i in range(256):
-        file_bytes[i] = 0
 
     try:
         with open(file, 'rb') as f:
-            while single_byte := f.read(1):
-                file_bytes[single_byte[0]] += 1
-                total_bytes += 1
+            while chunk := f.read(32768):
+                for byte in chunk:
+                    file_bytes[byte] += 1
+                    total_bytes += 1
     except (PermissionError, OSError) as error:
         console.print('[red] Cant analyze the file')
         return None
 
-    probabilities = dict()
-    for nbyte, count in file_bytes.items():
-        probabilities[nbyte] = count / total_bytes
+    if total_bytes == 0:
+        console.print('[yellow] The file is empty')
 
     entropy = 0
-    for i in range(256):
-        entropy += probabilities[i] * math.log2(probabilities[i])
-    return -1 * entropy
+    for count in file_bytes:
+        if count > 0:
+            probability = count / total_bytes
+            entropy -= probability * math.log2(probability)
+
+    return entropy
 
 console = Console()     
 
